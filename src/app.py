@@ -258,11 +258,10 @@ calculator_panel = ui.div(
         ui.div(
             ui.div(
                 ui.div(
-                    ui.tags.span("VALIDATED RESULT", class_="eyebrow"),
                     ui.h3("Design curve"),
                     class_="card-title-group",
                 ),
-                ui.tags.span("MPEX4 · all practical checks passed", class_="method-chip"),
+                ui.tags.span("MPEX4", class_="method-chip"),
                 class_="visual-card-header",
             ),
             ui.output_plot("design_curve_plot", height="410px"),
@@ -477,7 +476,7 @@ def server(input: Inputs, output: Outputs, session: Session) -> None:
 
     @reactive.calc
     @reactive.event(input.calculate, ignore_init=True)
-    def calculation() -> WebCalculation | ValueError:
+    def calculation() -> WebCalculation | ValueError | RuntimeError:
         try:
             inputs = collect_inputs()
             with ui.Progress(min=0, max=1) as progress:
@@ -485,7 +484,7 @@ def server(input: Inputs, output: Outputs, session: Session) -> None:
                 result = calculate_web(inputs)
                 progress.set(1.0, message="Analysis complete")
             return result
-        except ValueError as error:
+        except (ValueError, RuntimeError) as error:
             return error
 
     def result() -> WebCalculation:
@@ -497,9 +496,11 @@ def server(input: Inputs, output: Outputs, session: Session) -> None:
     @render.ui
     def calculation_message() -> ui.Tag:
         value = calculation()
-        if isinstance(value, ValueError):
+        if isinstance(value, (ValueError, RuntimeError)):
             return ui.div(
-                ui.tags.strong("Input error"),
+                ui.tags.strong(
+                    "Input error" if isinstance(value, ValueError) else "Calculation error"
+                ),
                 ui.tags.span(str(value)),
                 class_="calculation-message message-error",
             )

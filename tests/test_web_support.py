@@ -3,7 +3,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy.optimize import brentq
 
+from tractor_magnet import _roots
 from tractor_magnet.configurations import minimal_configuration
 from tractor_magnet.constants import MILLIMETRE
 from tractor_magnet.stability_map import geometry_is_forbidden
@@ -138,6 +140,38 @@ def test_web_calculation_returns_a_direct_validated_mpex4_curve() -> None:
     ]
     assert len(common) >= 3
     assert max(common) < 0.1 * MILLIMETRE
+
+
+def test_web_calculation_recovers_from_brent_iteration_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    inputs = _inputs(
+        follower_remanence_t=1.305,
+        attractor_remanence_t=1.305,
+        repulsor_remanence_t=0.385,
+        resolution_mm=0.2,
+    )
+    expected = calculate_web(inputs).design_curve
+    exhausted_tolerances: set[float] = set()
+
+    def limit_first_root(function, left, right, **options):
+        tolerance = options["xtol"]
+        if tolerance in exhausted_tolerances:
+            return brentq(function, left, right, **options)
+        root, result = brentq(function, left, right, maxiter=1, **options)
+        if not result.converged:
+            exhausted_tolerances.add(tolerance)
+        return root, result
+
+    monkeypatch.setattr(_roots, "brentq", limit_first_root)
+    recovered = calculate_web(inputs).design_curve
+
+    assert exhausted_tolerances == {1.0e-12, 1.0e-9}
+    np.testing.assert_allclose(recovered.points, expected.points, rtol=0.0, atol=1.0e-9)
+    # Changes in b within the root tolerance can move the follower equilibrium by more.
+    np.testing.assert_allclose(
+        recovered.equilibrium_x, expected.equilibrium_x, rtol=0.0, atol=1.0e-8
+    )
 
 
 @pytest.mark.parametrize(

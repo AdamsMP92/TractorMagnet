@@ -7,8 +7,8 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from scipy.optimize import brentq
 
+from tractor_magnet._roots import refine_root
 from tractor_magnet.configurations import article_minimal_configuration, minimal_configuration
 from tractor_magnet.constants import MILLIMETRE
 from tractor_magnet.models import CylinderMagnet, PlanarConfiguration, Point2D
@@ -168,17 +168,7 @@ def _sign_change_roots(
         if value_left == 0.0:
             roots.append(float(left))
         elif np.signbit(value_left) != np.signbit(value_right):
-            roots.append(
-                float(
-                    brentq(
-                        axial_force,
-                        float(left),
-                        float(right),
-                        xtol=1.0e-12,
-                        rtol=4.0 * np.finfo(float).eps,
-                    )
-                )
-            )
+            roots.append(refine_root(axial_force, float(left), float(right), xtol=1.0e-12))
     if values[-1] == 0.0:
         roots.append(float(coordinates[-1]))
 

@@ -7,8 +7,8 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.optimize import brentq
 
+from tractor_magnet._roots import refine_root
 from tractor_magnet.constants import MILLIMETRE
 from tractor_magnet.models import CylinderMagnet
 from tractor_magnet.stability_map import (
@@ -222,15 +222,7 @@ def compute_design_curve(
                 roots.append(float(left))
             elif np.signbit(value_left) != np.signbit(value_right):
                 roots.append(
-                    float(
-                        brentq(
-                            lambda b: difference(a, b),
-                            float(left),
-                            float(right),
-                            xtol=1.0e-9,
-                            rtol=4.0 * np.finfo(float).eps,
-                        )
-                    )
+                    refine_root(lambda b: difference(a, b), float(left), float(right), xtol=1.0e-9)
                 )
         if values[-1] == 0.0:
             roots.append(float(samples[-1]))

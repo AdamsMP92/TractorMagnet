@@ -62,7 +62,7 @@ def test_standard_output_has_only_the_design_curve() -> None:
     assert "The origin is the intersection of the fixed-magnet axes" in html
     assert "follower equilibrium x_eq &gt; 0" in html
     assert "Design curve" in html
-    assert "all practical checks passed" in html
+    assert "all practical checks passed" not in html
     assert "CURVATURE SYMMETRY" not in html
     assert "χ map and zero contour" not in html
     assert "Hyy − Hxx = 0 data points" not in html
