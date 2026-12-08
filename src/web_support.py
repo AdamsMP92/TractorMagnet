@@ -12,6 +12,12 @@ from tractor_magnet.materials import magnet_grade
 from tractor_magnet.models import CylinderMagnet
 
 
+def _required_number(value: float | None, label: str) -> float:
+    if value is None:
+        raise ValueError(f"{label} is required.")
+    return float(value)
+
+
 @dataclass(frozen=True, slots=True)
 class WebInputs:
     """Complete, hashable input state for one adaptive browser calculation."""
@@ -34,36 +40,39 @@ class WebInputs:
     def from_millimetres(
         cls,
         *,
-        height_mm: float,
-        follower_radius_mm: float,
+        height_mm: float | None,
+        follower_radius_mm: float | None,
         follower_grade: str,
-        follower_remanence_t: float,
-        attractor_radius_mm: float,
+        follower_remanence_t: float | None,
+        attractor_radius_mm: float | None,
         attractor_grade: str,
-        attractor_remanence_t: float,
-        repulsor_radius_mm: float,
+        attractor_remanence_t: float | None,
+        repulsor_radius_mm: float | None,
         repulsor_grade: str,
-        repulsor_remanence_t: float,
-        resolution_mm: float,
-        friction_threshold_mn: float,
-        centering_tolerance_mm: float,
+        repulsor_remanence_t: float | None,
+        resolution_mm: float | None,
+        friction_threshold_mn: float | None,
+        centering_tolerance_mm: float | None,
     ) -> WebInputs:
         """Construct validated SI inputs from the units shown by the app."""
 
         result = cls(
-            height_m=float(height_mm) * MILLIMETRE,
-            follower_radius_m=float(follower_radius_mm) * MILLIMETRE,
+            height_m=_required_number(height_mm, "Common magnet height") * MILLIMETRE,
+            follower_radius_m=_required_number(follower_radius_mm, "Follower radius") * MILLIMETRE,
             follower_grade=str(follower_grade),
-            follower_remanence_t=float(follower_remanence_t),
-            attractor_radius_m=float(attractor_radius_mm) * MILLIMETRE,
+            follower_remanence_t=_required_number(follower_remanence_t, "Follower remanence"),
+            attractor_radius_m=_required_number(attractor_radius_mm, "Attractor radius")
+            * MILLIMETRE,
             attractor_grade=str(attractor_grade),
-            attractor_remanence_t=float(attractor_remanence_t),
-            repulsor_radius_m=float(repulsor_radius_mm) * MILLIMETRE,
+            attractor_remanence_t=_required_number(attractor_remanence_t, "Attractor remanence"),
+            repulsor_radius_m=_required_number(repulsor_radius_mm, "Repulsor radius") * MILLIMETRE,
             repulsor_grade=str(repulsor_grade),
-            repulsor_remanence_t=float(repulsor_remanence_t),
-            resolution_m=float(resolution_mm) * MILLIMETRE,
-            friction_threshold_n=float(friction_threshold_mn) * 1.0e-3,
-            centering_tolerance_m=float(centering_tolerance_mm) * MILLIMETRE,
+            repulsor_remanence_t=_required_number(repulsor_remanence_t, "Repulsor remanence"),
+            resolution_m=_required_number(resolution_mm, "Resolution") * MILLIMETRE,
+            friction_threshold_n=_required_number(friction_threshold_mn, "Friction threshold")
+            * 1.0e-3,
+            centering_tolerance_m=_required_number(centering_tolerance_mm, "Centering tolerance")
+            * MILLIMETRE,
         )
         result.validate()
         return result

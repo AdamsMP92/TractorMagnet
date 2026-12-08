@@ -140,6 +140,19 @@ def test_web_calculation_returns_a_direct_validated_mpex4_curve() -> None:
     assert max(common) < 0.1 * MILLIMETRE
 
 
+@pytest.mark.parametrize(
+    ("field", "label"),
+    [
+        ("height_mm", "Common magnet height"),
+        ("follower_remanence_t", "Follower remanence"),
+        ("resolution_mm", "Resolution"),
+    ],
+)
+def test_web_validation_rejects_missing_numeric_inputs(field: str, label: str) -> None:
+    with pytest.raises(ValueError, match=rf"^{label} is required\.$"):
+        _inputs(**{field: None})
+
+
 def test_web_validation_rejects_excessive_or_nonpositive_resolution() -> None:
     with pytest.raises(ValueError, match="between 0.1 mm and 2.0 mm"):
         _inputs(resolution_mm=0.05)

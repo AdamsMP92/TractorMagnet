@@ -36,7 +36,7 @@ def _field(
             min=minimum,
             max=maximum,
             step=step,
-            update_on="change",
+            update_on="blur",
         ),
         ui.tags.small(note, class_="field-note"),
         class_="field-block",
